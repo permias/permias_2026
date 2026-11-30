@@ -19,6 +19,7 @@ const routes = [
   'about/sejarah',
   'resources',
   'events',
+  'jobs',
   'team',
   'contact',
   'partners',

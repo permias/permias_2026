@@ -133,6 +133,7 @@ const PAGES = [
   { id: 'p-chapters', title: { en: 'Chapter map', id: 'Peta chapter' }, href: '/chapters', kw: 'map peta chapters directory near me terdekat find cari' },
   { id: 'p-register', title: { en: 'Register a chapter', id: 'Daftarkan chapter' }, href: '/chapters/register', kw: 'register daftar new club klub baru start mulai' },
   { id: 'p-events', title: { en: 'Events and posts', id: 'Acara dan pengumuman' }, href: '/events', kw: 'events acara announcements pengumuman webinar town hall' },
+  { id: 'p-jobs', title: { en: 'Jobs & opportunities', id: 'Lowongan & peluang' }, href: '/jobs', kw: 'jobs kerja careers karier lowongan internships magang new grad graduate pekerjaan' },
   { id: 'p-resources', title: { en: 'Student resources', id: 'Sumber daya mahasiswa' }, href: '/resources', kw: 'resources sumber daya guide panduan' },
   { id: 'p-team', title: { en: 'National team', id: 'Tim nasional' }, href: '/team', kw: 'team tim pengurus board leadership' },
   { id: 'p-about', title: { en: 'About PERMIAS', id: 'Tentang PERMIAS' }, href: '/about', kw: 'about tentang vision visi mission misi' },

@@ -43,6 +43,12 @@ export const IconCalendar = (p) => (
     <path d="M8 3v4M16 3v4M3.5 10h17" />
   </Svg>
 );
+export const IconBriefcase = (p) => (
+  <Svg {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
+  </Svg>
+);
 export const IconGrid = (p) => (
   <Svg {...p}>
     <rect x="4" y="4" width="6.5" height="6.5" rx="2" />

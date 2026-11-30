@@ -21,7 +21,7 @@ python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env: set GEMINI_API_KEY (from https://aistudio.google.com/apikey)
+# Edit .env: set provider credentials you plan to use (Adzuna keys for jobs, Gemini key for chat)
 python app.py
 ```
 
@@ -34,12 +34,14 @@ Default port is **5001** (see `PORT` in `.env`).
 | POST | `/api/chat` | **Site chat** — body: `{ "message": "...", "system": "..." }` → `{ "reply": "..." }` |
 | POST | `/api/chapter-register` | **Chapter registration** — emails the national board (see below) |
 | POST | `/api/contact` | **Contact form** — emails the national board |
-| GET | `/api/health` | Liveness: `api_configured`, `mail_configured`, etc. (no secrets) |
+| GET | `/api/jobs` | **Jobs page** — Adzuna listings; accepts `type=all\|internship\|new-grad`, `q`, `location`, and `page` |
+| GET | `/api/health` | Liveness and configuration flags such as `jobs_configured` (no secrets) |
 
 ## Local full stack (Vite + Flask)
 
 1. Start Flask: `python app.py` (port 5001).
-2. In `permias-nasional/`, run `npm run dev`. Vite proxies `POST /api/chat`, `/api/chapter-register`, and `/api/contact` to `http://127.0.0.1:5001`.
+2. Set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in `flask/.env` (register at [Adzuna Developer](https://developer.adzuna.com/)).
+3. In `permias-nasional/`, run `npm run dev`. Vite proxies `/api/jobs` and the existing API routes to `http://127.0.0.1:5001`.
 
 ## Production
 
@@ -51,6 +53,8 @@ Default port is **5001** (see `PORT` in `.env`).
 | `GOOGLE_API_KEY` | | Alternative name (same as above) |
 | `VERTEX_API_KEY` | | Legacy name only — still accepted |
 | `GEMINI_MODEL` | No | Model id, e.g. `gemini-2.5-flash` — see [current models](https://ai.google.dev/gemini-api/docs/models) |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | For jobs page | Credentials from [Adzuna Developer](https://developer.adzuna.com/); keep these server-side |
+| `JOBS_RATE_LIMIT` | No | Per-IP cap for `GET /api/jobs` (default `30 per minute`) |
 | `CORS_ORIGINS` | No | Comma-separated allowed browser origins, or `*` (default). **Use your real site in production** (not `*`) if the API is on a public URL. |
 | `CHAT_RATE_LIMIT` | No | Per-IP cap on `POST` chat routes (e.g. `20 per minute`). See [Flask-Limiter](https://flask-limiter.readthedocs.io/) syntax. |
 | `TRUST_X_FORWARDED_FOR` | No | Set to `1` / `true` if the app is **behind a reverse proxy** so the client IP (and rate limit) comes from `X-Forwarded-For`. |
@@ -66,7 +70,7 @@ Default port is **5001** (see `PORT` in `.env`).
 \*Set **either** SMTP credentials **or** `RESEND_API_KEY` (not both required).
 | `PORT` | No | Listen port for gunicorn/Flask |
 
-**Keep the API key on the server only** — set `GEMINI_API_KEY` in the host’s environment (or a secrets manager), never in the React repo or a `VITE_` variable (those are embedded in the public JS bundle).
+**Keep API credentials on the server only** — set `GEMINI_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in the host’s environment (or a secrets manager), never in the React repo or a `VITE_` variable (those are embedded in the public JS bundle).
 
 **Run with gunicorn** (e.g. Linux server or container):
 
@@ -84,13 +88,15 @@ Build the frontend with `VITE_API_BASE` pointing at the API origin (see `permias
 ### Render (production)
 
 1. Connect GitHub repo `permias/permias_2026`, root directory **`flask`**, start command from `Procfile`.
-2. Set environment variables (see `.env.example` and `render.yaml`). **Required for chat:**
+2. Set environment variables (see `.env.example` and `render.yaml`). **Required for the jobs page:**
+   - `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` from [Adzuna Developer](https://developer.adzuna.com/).
+   **Required for chat:**
    - `GEMINI_API_KEY` — copy the exact working key from your local `.env` (AI Studio key, `AIzaSy…`). Prefer this name over `VERTEX_API_KEY`.
    - In [Google AI Studio](https://aistudio.google.com/apikey), ensure the key has **no IP or HTTP referrer restrictions** (server-side calls from Render will otherwise fail).
    - `CORS_ORIGINS=https://permiasnasional.com`
    - `TRUST_X_FORWARDED_FOR=1`
 3. **Email forms:** set `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `MAIL_FROM`, `CHAPTER_REGISTER_TO`, `CONTACT_TO`.
-4. Verify: `GET https://YOUR-SERVICE.onrender.com/api/health` → `api_configured` and `mail_configured` should be `true`.
+4. Verify: `GET https://YOUR-SERVICE.onrender.com/api/health` → `jobs_configured` should be `true` after setting the Adzuna credentials; `api_configured` and `mail_configured` report the existing services.
 5. Frontend CI sets `VITE_API_BASE=https://permias-api.onrender.com` in `.github/workflows/deploy-pages.yml`.
 
 If `/api/chat` returns 400 but the same key works locally, the Render env key is usually wrong, restricted, or stale — delete and re-paste `GEMINI_API_KEY`, then redeploy.

@@ -61,6 +61,7 @@ export default defineConfig(({ command }) => ({
       '/api/chat': { target: 'http://127.0.0.1:5001', changeOrigin: true },
       '/api/chapter-register': { target: 'http://127.0.0.1:5001', changeOrigin: true },
       '/api/contact': { target: 'http://127.0.0.1:5001', changeOrigin: true },
+      '/api/jobs': { target: 'http://127.0.0.1:5001', changeOrigin: true },
     },
   },
 }));

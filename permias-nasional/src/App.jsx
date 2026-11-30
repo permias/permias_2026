@@ -12,6 +12,7 @@ import { About } from './pages/About.jsx';
 import { Sejarah } from './pages/Sejarah.jsx';
 import { Contact } from './pages/Contact.jsx';
 import { Partners } from './pages/Partners.jsx';
+import { Jobs } from './pages/Jobs.jsx';
 
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/resources" element={<ResourcesIndex />} />
           <Route path="/resources/:topicId" element={<ResourceTopic />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/jobs" element={<Jobs />} />
           <Route path="/team" element={<Team />} />
           <Route path="/about/team" element={<Team />} />
           <Route path="/about" element={<About />} />

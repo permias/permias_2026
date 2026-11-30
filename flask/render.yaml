@@ -11,6 +11,10 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
       - key: GEMINI_MODEL_FALLBACKS

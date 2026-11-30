@@ -1,3 +1,4 @@
+import html
 import logging
 import os
 import re
@@ -51,6 +52,9 @@ CHAPTER_REGISTER_TO = os.environ.get(
 ).strip()
 CONTACT_TO = os.environ.get("CONTACT_TO", "info@permiasnasional.com").strip()
 CONTACT_RATE_LIMIT = os.environ.get("CONTACT_RATE_LIMIT", "10 per minute")
+JOBS_RATE_LIMIT = os.environ.get("JOBS_RATE_LIMIT", "30 per minute")
+ADZUNA_APP_ID = os.environ.get("ADZUNA_APP_ID", "").strip()
+ADZUNA_APP_KEY = os.environ.get("ADZUNA_APP_KEY", "").strip()
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
 MAIL_FROM = os.environ.get(
     "MAIL_FROM", "PERMIAS Nasional <noreply@permiasnasional.com>"
@@ -488,6 +492,132 @@ def contact():
         return jsonify({"error": "Could not send your message. Please try again later."}), 502
 
 
+def _job_search_terms(category: str, query: str) -> list[tuple[str, str]]:
+    suffix = f" {query}" if query else ""
+    if category == "internship":
+        return [("internship", f"internship{suffix}")]
+    if category == "new-grad":
+        return [
+            ("new-grad", f"new graduate{suffix}"),
+            ("new-grad", f"entry level{suffix}"),
+        ]
+    return [
+        ("internship", f"internship{suffix}"),
+        ("new-grad", f"new graduate{suffix}"),
+        ("new-grad", f"entry level{suffix}"),
+    ]
+
+
+def _normalize_job(item: dict, category: str) -> Optional[dict]:
+    title = item.get("title")
+    apply_url = item.get("redirect_url")
+    if not isinstance(title, str) or not title.strip() or not isinstance(apply_url, str):
+        return None
+
+    parsed_url = urlparse(apply_url)
+    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+        return None
+
+    location = item.get("location")
+    company = item.get("company")
+    description = item.get("description")
+    location_name = location.get("display_name", "") if isinstance(location, dict) else ""
+    company_name = company.get("display_name", "") if isinstance(company, dict) else ""
+    description_text = description if isinstance(description, str) else ""
+    description_text = html.unescape(re.sub(r"<[^>]*>", " ", description_text))
+    description_text = re.sub(r"\s+([,.;:!?])", r"\1", description_text)
+    return {
+        "id": str(item.get("id") or apply_url),
+        "type": category,
+        "title": re.sub(r"\*+", "", title).strip(),
+        "company": company_name.strip() if isinstance(company_name, str) else "",
+        "location": location_name.strip() if isinstance(location_name, str) else "",
+        "description": re.sub(r"\s+", " ", description_text).strip()[:500],
+        "posted_at": item.get("created") if isinstance(item.get("created"), str) else "",
+        "apply_url": apply_url,
+    }
+
+
+def _fetch_adzuna_jobs(
+    terms: list[tuple[str, str]], location: str, page: int
+) -> tuple[list[dict], bool]:
+    jobs = []
+    seen = set()
+    has_more = False
+    for category, what in terms:
+        params = {
+            "app_id": ADZUNA_APP_ID,
+            "app_key": ADZUNA_APP_KEY,
+            "results_per_page": 20,
+            "what": what,
+            "sort_by": "date",
+            "content-type": "application/json",
+        }
+        if location:
+            params["where"] = location
+        response = requests.get(
+            f"https://api.adzuna.com/v1/api/jobs/us/search/{page}",
+            params=params,
+            timeout=(3, 10),
+        )
+        response.raise_for_status()
+        payload = response.json()
+        results = payload.get("results", []) if isinstance(payload, dict) else []
+        if not isinstance(results, list):
+            raise ValueError("Adzuna returned an invalid jobs list")
+        total = payload.get("count") if isinstance(payload, dict) else None
+        if isinstance(total, int) and total > page * 20:
+            has_more = True
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            job = _normalize_job(item, category)
+            if job and job["id"] not in seen:
+                seen.add(job["id"])
+                jobs.append(job)
+    return sorted(jobs, key=lambda job: job["posted_at"], reverse=True), has_more
+
+
+@app.route("/api/jobs", methods=["GET", "OPTIONS"])
+@limiter.limit(JOBS_RATE_LIMIT, exempt_when=_exempt_cors_options)
+def jobs():
+    if request.method == "OPTIONS":
+        return "", 204
+    if not ADZUNA_APP_ID or not ADZUNA_APP_KEY:
+        logger.error(
+            "GET /api/jobs unavailable: ADZUNA_APP_ID/ADZUNA_APP_KEY are not configured"
+        )
+        return jsonify({"error": "Job listings are not configured yet."}), 503
+
+    category = request.args.get("type", "all").strip().lower()
+    if category not in ("all", "internship", "new-grad"):
+        return jsonify({"error": "Type must be all, internship, or new-grad."}), 400
+    query = request.args.get("q", "").strip()
+    location = request.args.get("location", "").strip()
+    try:
+        page = int(request.args.get("page", "1"))
+    except ValueError:
+        return jsonify({"error": "Page must be a positive integer."}), 400
+    if page < 1 or page > 1000:
+        return jsonify({"error": "Page must be between 1 and 1000."}), 400
+    if len(query) > 100 or len(location) > 100:
+        return jsonify({"error": "Search terms must be 100 characters or fewer."}), 400
+
+    try:
+        results, has_more = _fetch_adzuna_jobs(_job_search_terms(category, query), location, page)
+        return jsonify(
+            {
+                "jobs": results,
+                "count": len(results),
+                "has_more": has_more,
+                "source": "Adzuna",
+            }
+        )
+    except (requests.RequestException, ValueError):
+        logger.exception("GET /api/jobs failed while fetching Adzuna listings")
+        return jsonify({"error": "Could not load job listings right now. Please try again later."}), 502
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify(
@@ -501,6 +631,7 @@ def health():
             and bool(_parse_recipients(CHAPTER_REGISTER_TO)),
             "contact_configured": (_mail_configured() or MAIL_DEV_LOG)
             and bool(_parse_recipients(CONTACT_TO)),
+            "jobs_configured": bool(ADZUNA_APP_ID and ADZUNA_APP_KEY),
         }
     )
 

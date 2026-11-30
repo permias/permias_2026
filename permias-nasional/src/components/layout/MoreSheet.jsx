@@ -6,6 +6,7 @@ import { navResourceLinks } from '../../data/quickAccess.js';
 import { Sheet } from '../ui/Sheet.jsx';
 import {
   IconBook,
+  IconBriefcase,
   IconCalendar,
   IconChat,
   IconClock,
@@ -25,6 +26,7 @@ const PRIMARY = [
   { to: '/', key: 'dock.home', Icon: IconHome },
   { to: '/chapters', key: 'dock.chapters', Icon: IconMap },
   { to: '/events', key: 'dock.events', Icon: IconCalendar },
+  { to: '/jobs', key: 'jobs.title', Icon: IconBriefcase },
   { to: '/resources', key: 'dock.resources', Icon: IconBook },
   { to: '/about', key: 'nav.about', Icon: IconInfo },
   { to: '/about/sejarah', key: 'nav.dd.sejarah', Icon: IconClock },

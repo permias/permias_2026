@@ -11,6 +11,7 @@ import { publicUrl } from '../../utils/site.js';
 const EXPLORE = [
   { to: '/chapters', key: 'dock.chapters' },
   { to: '/events', key: 'nav.events' },
+  { to: '/jobs', key: 'jobs.title' },
   { to: '/about', key: 'nav.about' },
   { to: '/about/sejarah', key: 'nav.dd.sejarah' },
   { to: '/team', key: 'nav.team' },
