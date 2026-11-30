@@ -215,7 +215,19 @@ export function Jobs() {
             </button>
           </div>
         ) : jobs.length === 0 ? (
-          <p className="mt-6 rounded-[20px] border border-border p-8 text-center text-muted-foreground">{t('jobs.empty')}</p>
+          <div className="mt-6 rounded-[20px] border border-border p-8 text-center">
+            <p className="text-muted-foreground">{t('jobs.empty')}</p>
+            {hasMore && (
+              <button
+                type="button"
+                disabled={loadingMore}
+                onClick={loadMore}
+                className="mt-4 min-h-[44px] rounded-[12px] bg-ink px-5 text-sm font-semibold text-mist disabled:cursor-wait disabled:opacity-70"
+              >
+                {t(loadingMore ? 'jobs.loadingMore' : 'jobs.loadMore')}
+              </button>
+            )}
+          </div>
         ) : (
           <>
             <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

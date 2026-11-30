@@ -38,8 +38,8 @@ class JobsEndpointTests(unittest.TestCase):
     @patch("app.requests.get")
     def test_all_returns_normalized_internship_and_new_grad_listings(self, get):
         get.side_effect = [
-            FakeResponse([adzuna_result("1", "**Intern**")]),
-            FakeResponse([adzuna_result("2", "Graduate engineer")]),
+            FakeResponse([adzuna_result("1", "**Software Engineer Intern**")]),
+            FakeResponse([adzuna_result("2", "Graduate Software Engineer")]),
             FakeResponse([]),
         ]
 
@@ -49,11 +49,35 @@ class JobsEndpointTests(unittest.TestCase):
         payload = response.get_json()
         self.assertEqual(payload["count"], 2)
         self.assertEqual([job["type"] for job in payload["jobs"]], ["internship", "new-grad"])
-        self.assertEqual(payload["jobs"][0]["title"], "Intern")
+        self.assertEqual(payload["jobs"][0]["title"], "Software Engineer Intern")
         self.assertEqual(payload["jobs"][0]["description"], "Work with Python.")
         self.assertEqual(get.call_count, 3)
         self.assertEqual(get.call_args_list[0].kwargs["params"]["where"], "Boston")
-        self.assertEqual(get.call_args_list[0].kwargs["params"]["what"], "internship engineer")
+        self.assertEqual(get.call_args_list[0].kwargs["params"]["what"], "engineer internship")
+        self.assertEqual(get.call_args_list[0].kwargs["params"]["sort_by"], "relevance")
+
+    @patch.object(backend, "ADZUNA_APP_ID", "test-id")
+    @patch.object(backend, "ADZUNA_APP_KEY", "test-key")
+    @patch("app.requests.get")
+    def test_irrelevant_category_and_keyword_results_are_filtered(self, get):
+        get.return_value = FakeResponse(
+            [
+                adzuna_result("1", "Software Engineer"),
+                adzuna_result("2", "Nursing Internship"),
+                {
+                    **adzuna_result("3", "Software Engineer Intern"),
+                    "location": {"display_name": "International, King County"},
+                },
+            ]
+        )
+
+        response = self.client.get(
+            "/api/jobs?type=internship&q=software%20engineer&location=Seattle"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        jobs = response.get_json()["jobs"]
+        self.assertEqual(len(jobs), 0)
 
     @patch.object(backend, "ADZUNA_APP_ID", "test-id")
     @patch.object(backend, "ADZUNA_APP_KEY", "test-key")

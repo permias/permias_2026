@@ -493,19 +493,47 @@ def contact():
 
 
 def _job_search_terms(category: str, query: str) -> list[tuple[str, str]]:
-    suffix = f" {query}" if query else ""
+    prefix = f"{query} " if query else ""
     if category == "internship":
-        return [("internship", f"internship{suffix}")]
+        return [("internship", f"{prefix}internship")]
     if category == "new-grad":
         return [
-            ("new-grad", f"new graduate{suffix}"),
-            ("new-grad", f"entry level{suffix}"),
+            ("new-grad", f"{prefix}new graduate"),
+            ("new-grad", f"{prefix}entry level"),
         ]
     return [
-        ("internship", f"internship{suffix}"),
-        ("new-grad", f"new graduate{suffix}"),
-        ("new-grad", f"entry level{suffix}"),
+        ("internship", f"{prefix}internship"),
+        ("new-grad", f"{prefix}new graduate"),
+        ("new-grad", f"{prefix}entry level"),
     ]
+
+
+def _matches_job_type(title: str, description: str, category: str) -> bool:
+    text = f"{title} {description}"
+    if category == "internship":
+        return bool(re.search(r"\b(?:intern(?:ship)?|co[\s-]?op|placement)\b", text, re.I))
+    return bool(
+        re.search(
+            r"\b(?:new[\s-]?grad(?:uate)?|entry[\s-]?level|early[\s-]?career|recent[\s-]?grad(?:uate)?|graduate)\b",
+            text,
+            re.I,
+        )
+    )
+
+
+def _matches_job_query(job: dict, query: str) -> bool:
+    searchable = " ".join(
+        str(job.get(field, ""))
+        for field in ("title", "company", "location", "description")
+    ).casefold()
+    tokens = re.findall(r"[a-z0-9]+", query.casefold())
+    return all(token in searchable for token in tokens)
+
+
+def _matches_job_location(job: dict, location: str) -> bool:
+    if not location or "international" in location.casefold() or "remote" in location.casefold():
+        return True
+    return "international" not in str(job.get("location", "")).casefold()
 
 
 def _normalize_job(item: dict, category: str) -> Optional[dict]:
@@ -525,6 +553,8 @@ def _normalize_job(item: dict, category: str) -> Optional[dict]:
     company_name = company.get("display_name", "") if isinstance(company, dict) else ""
     description_text = description if isinstance(description, str) else ""
     description_text = html.unescape(re.sub(r"<[^>]*>", " ", description_text))
+    if not _matches_job_type(title, description_text, category):
+        return None
     description_text = re.sub(r"\s+([,.;:!?])", r"\1", description_text)
     return {
         "id": str(item.get("id") or apply_url),
@@ -539,7 +569,7 @@ def _normalize_job(item: dict, category: str) -> Optional[dict]:
 
 
 def _fetch_adzuna_jobs(
-    terms: list[tuple[str, str]], location: str, page: int
+    terms: list[tuple[str, str]], location: str, page: int, query: str
 ) -> tuple[list[dict], bool]:
     jobs = []
     seen = set()
@@ -550,7 +580,7 @@ def _fetch_adzuna_jobs(
             "app_key": ADZUNA_APP_KEY,
             "results_per_page": 20,
             "what": what,
-            "sort_by": "date",
+            "sort_by": "relevance",
             "content-type": "application/json",
         }
         if location:
@@ -572,7 +602,12 @@ def _fetch_adzuna_jobs(
             if not isinstance(item, dict):
                 continue
             job = _normalize_job(item, category)
-            if job and job["id"] not in seen:
+            if (
+                job
+                and _matches_job_query(job, query)
+                and _matches_job_location(job, location)
+                and job["id"] not in seen
+            ):
                 seen.add(job["id"])
                 jobs.append(job)
     return sorted(jobs, key=lambda job: job["posted_at"], reverse=True), has_more
@@ -604,7 +639,9 @@ def jobs():
         return jsonify({"error": "Search terms must be 100 characters or fewer."}), 400
 
     try:
-        results, has_more = _fetch_adzuna_jobs(_job_search_terms(category, query), location, page)
+        results, has_more = _fetch_adzuna_jobs(
+            _job_search_terms(category, query), location, page, query
+        )
         return jsonify(
             {
                 "jobs": results,

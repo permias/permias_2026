@@ -255,7 +255,7 @@ export const phrases = {
   'jobs.retry': { en: 'Try again', id: 'Coba lagi' },
   'jobs.loadMore': { en: 'Load more listings', id: 'Muat lowongan lainnya' },
   'jobs.loadingMore': { en: 'Loading more…', id: 'Memuat lainnya…' },
-  'jobs.empty': { en: 'No matching listings found. Try another keyword or location.', id: 'Tidak ada lowongan yang cocok. Coba kata kunci atau lokasi lain.' },
+  'jobs.empty': { en: 'No matching listings on this page. Try another keyword or location.', id: 'Tidak ada lowongan yang cocok di halaman ini. Coba kata kunci atau lokasi lain.' },
   'jobs.attribution': {
     en: 'Listings provided by Adzuna. Availability and details can change; confirm requirements and apply on the employer’s website.',
     id: 'Lowongan disediakan oleh Adzuna. Ketersediaan dan detail dapat berubah; pastikan persyaratan dan ajukan lamaran melalui situs perusahaan.',
