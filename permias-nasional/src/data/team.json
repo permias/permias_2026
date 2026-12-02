@@ -177,6 +177,13 @@
         "education": "University of Maryland, College Park: Teaching and Learning, Policy and Leadership",
         "hometown": "Surabaya",
         "imageUrl": null
+      },
+      {
+        "name": "Madelaine Lourdes Nugroho",
+        "role": "Officer",
+        "education": "Santa Monica College: Communications",
+        "hometown": "Jakarta",
+        "imageUrl": "/images/team/madelaine-lourdes-nugroho.png"
       }
     ]
   },
@@ -229,14 +236,6 @@
         "linkedin": null,
         "hometown": "Jakarta",
         "imageUrl": null
-      },
-      {
-        "name": "Madelaine Lourdes Nugroho",
-        "role": "Publications & Promotions Officer",
-        "education": "Santa Monica College: Communications",
-        "linkedin": null,
-        "hometown": "Jakarta",
-        "imageUrl": "/images/team/madelaine-lourdes-nugroho.png"
       },
       {
         "name": "Patrick Roland Wijaya",
