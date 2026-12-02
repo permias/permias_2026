@@ -5,12 +5,13 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useUi } from '../../context/UiContext.jsx';
 import { motionTokens, prefersReducedMotion, springs } from '../../lib/motion.js';
 import { cn } from '../../utils/cn.js';
-import { IconBook, IconCalendar, IconGrid, IconHome, IconInfo, IconMap, IconSearch } from '../ui/Icons.jsx';
+import { IconBook, IconBriefcase, IconCalendar, IconGrid, IconHome, IconInfo, IconMap, IconSearch } from '../ui/Icons.jsx';
 
 const ROUTES = [
   { id: 'home', to: '/', key: 'dock.home', Icon: IconHome, match: (p) => p === '/' },
   { id: 'chapters', to: '/chapters', key: 'dock.chapters', Icon: IconMap, match: (p) => p.startsWith('/chapters') || p === '/about/chapters' },
   { id: 'events', to: '/events', key: 'dock.events', Icon: IconCalendar, match: (p) => p.startsWith('/events') },
+  { id: 'jobs', to: '/jobs', key: 'dock.jobs', Icon: IconBriefcase, match: (p) => p.startsWith('/jobs') },
   { id: 'resources', to: '/resources', key: 'dock.resources', Icon: IconBook, match: (p) => p.startsWith('/resources'), wide: true },
   { id: 'about', to: '/about', key: 'dock.about', Icon: IconInfo, match: (p) => p === '/about' || p === '/about/sejarah' || p.includes('team') || p === '/partners', wide: true },
 ];
@@ -33,9 +34,9 @@ function DockItem({ mouseX, active, label, Icon, as: As = 'button', className, a
       ref={ref}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative flex h-[52px] min-w-[56px] flex-col items-center justify-center rounded-[20px] px-2.5 text-[11px] font-semibold outline-offset-2 sm:min-w-[64px]',
+        'relative flex h-[52px] min-w-[46px] flex-col items-center justify-center rounded-[20px] px-1 text-[11px] font-semibold outline-offset-2 sm:min-w-[64px] sm:px-2.5',
         accent
-          ? 'mx-1 h-[44px] min-w-[52px] rounded-[17px] bg-accent text-on-accent transition-[background-color] duration-150 hover:bg-accent/90 sm:min-w-[60px]'
+          ? 'mx-0.5 h-[44px] min-w-[48px] rounded-[17px] bg-accent text-on-accent transition-[background-color] duration-150 hover:bg-accent/90 sm:mx-1 sm:min-w-[60px]'
           : active
             ? 'text-ink'
             : 'text-ink/70 hover:text-ink',
@@ -96,7 +97,7 @@ export function Dock() {
       transition={springs.snappy}
     >
       <div
-        className="glass pointer-events-auto flex items-center gap-0.5 rounded-[26px] p-1.5"
+        className="glass pointer-events-auto flex items-center gap-0 rounded-[26px] p-1 sm:gap-0.5 sm:p-1.5"
         onPointerMove={onMove}
         onPointerLeave={() => mouseX.set(Infinity)}
       >

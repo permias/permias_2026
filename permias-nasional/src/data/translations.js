@@ -443,6 +443,7 @@ export const phrases = {
   'dock.chapters': { en: 'Chapters', id: 'Chapter' },
   'dock.search': { en: 'Search', id: 'Cari' },
   'dock.events': { en: 'Events', id: 'Acara' },
+  'dock.jobs': { en: 'Jobs', id: 'Lowongan' },
   'dock.resources': { en: 'Guides', id: 'Panduan' },
   'dock.about': { en: 'About', id: 'Tentang' },
   'dock.more': { en: 'More', id: 'Lainnya' },

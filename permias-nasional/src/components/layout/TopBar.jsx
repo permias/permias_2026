@@ -19,6 +19,7 @@ const LINKS = [
   { to: '/', key: 'dock.home', match: (p) => p === '/' },
   { to: '/chapters', key: 'dock.chapters', menu: 'chapters', match: (p) => p.startsWith('/chapters') || p === '/about/chapters' },
   { to: '/events', key: 'dock.events', match: (p) => p.startsWith('/events') },
+  { to: '/jobs', key: 'dock.jobs', match: (p) => p.startsWith('/jobs') },
   { to: '/resources', key: 'dock.resources', menu: 'guides', match: (p) => p.startsWith('/resources') },
   { to: '/about', key: 'nav.about', menu: 'about', match: (p) => ['/about', '/about/sejarah', '/team', '/about/team', '/partners'].includes(p) },
   { to: '/contact', key: 'nav.contact.short', match: (p) => p === '/contact' },
